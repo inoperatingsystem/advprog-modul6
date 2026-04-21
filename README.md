@@ -42,3 +42,11 @@ The pool uses a channel (`mpsc`) to send jobs and uses `Arc<Mutex<Receiver<Job>>
 With this model, a slow `/sleep` request only occupies one worker thread, while other workers can still serve normal requests concurrently.  
 I also learned that implementing `Drop` for the pool allows a cleaner shutdown path by closing the sender and joining worker threads.  
 This structure is more scalable and closer to how real servers limit thread creation while still handling many requests efficiently.
+
+## Commit Bonus Reflection notes
+
+In the bonus task, I added `ThreadPool::build(size) -> Result<ThreadPool, String>` as a fallible constructor to replace panic-first initialization.  
+Compared to `new`, the `build` approach makes invalid configuration (like size 0) an explicit error that can be handled by the caller.  
+This is safer for production-style code because it avoids crashing immediately and instead propagates useful error information.  
+I also kept `new` as a convenience wrapper by delegating to `build(...).unwrap()`, so both styles are available.  
+From this comparison, I learned that returning `Result` improves API design when failures are possible and expected.
