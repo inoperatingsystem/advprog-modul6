@@ -25,3 +25,12 @@ The refactoring into `(status_line, filename)` avoids duplicated response-buildi
 This makes the code cleaner, easier to maintain, and easier to extend later when adding more routes.  
 I also learned that even simple routing logic already demonstrates why separating decision logic from response construction improves readability.
 ![Commit 3 screenshot](assets/images/commit3.png)
+
+## Commit 4 Reflection notes
+
+In this commit, I added a simulated slow endpoint (`/sleep`) by inserting `thread::sleep(Duration::from_secs(10))` before generating the response.  
+This experiment shows the weakness of a single-threaded server: while one request is sleeping, other incoming requests must wait in line.  
+By opening `/sleep` in one browser tab and `/` in another, I can directly observe that the fast route is blocked by the slow route.  
+I now better understand that request latency in one handler can impact overall throughput when all requests are processed sequentially.  
+This simulation gives a clear motivation for moving to a multithreaded server with a thread pool in the next milestone.
+![Commit 4 screenshot](assets/images/commit4.png)
