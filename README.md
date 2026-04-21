@@ -15,3 +15,13 @@ Reading `hello.html` from disk using `fs::read_to_string` makes the response con
 The `Content-Length` header is necessary so the browser knows exactly how many bytes to expect in the response body.  
 The call to `stream.write_all` sends the final response bytes back through the same TCP connection that carried the request.  
 This step helped me connect file I/O, HTTP protocol basics, and TCP stream writing into one request-response flow.
+![Commit 2 screenshot](assets/images/commit2.png)
+
+## Commit 3 Reflection notes
+
+In this step, I changed the server behavior so it inspects only the first HTTP line (`request_line`) and decides the response based on route matching.  
+I implemented selective response handling with a `match` expression that maps valid requests to `hello.html` and unknown paths to `404.html`.  
+The refactoring into `(status_line, filename)` avoids duplicated response-building logic, so both success and error paths share one formatting and write flow.  
+This makes the code cleaner, easier to maintain, and easier to extend later when adding more routes.  
+I also learned that even simple routing logic already demonstrates why separating decision logic from response construction improves readability.
+![Commit 3 screenshot](assets/images/commit3.png)
