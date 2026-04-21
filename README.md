@@ -34,3 +34,11 @@ By opening `/sleep` in one browser tab and `/` in another, I can directly observ
 I now better understand that request latency in one handler can impact overall throughput when all requests are processed sequentially.  
 This simulation gives a clear motivation for moving to a multithreaded server with a thread pool in the next milestone.
 ![Commit 4 screenshot](assets/images/commit4.png)
+
+## Commit 5 Reflection notes
+
+In this milestone, I implemented a `ThreadPool` so incoming connections are submitted as jobs instead of being executed directly on the main thread.  
+The pool uses a channel (`mpsc`) to send jobs and uses `Arc<Mutex<Receiver<Job>>>` so multiple worker threads can safely pull tasks from one shared queue.  
+With this model, a slow `/sleep` request only occupies one worker thread, while other workers can still serve normal requests concurrently.  
+I also learned that implementing `Drop` for the pool allows a cleaner shutdown path by closing the sender and joining worker threads.  
+This structure is more scalable and closer to how real servers limit thread creation while still handling many requests efficiently.
